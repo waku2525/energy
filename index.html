@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幸せエネルギータイプ＆お守りカラー診断</title>
+    <style>
+        :root {
+            --primary-color: #ffb7c5; /* サロンの優しいイメージのサクラピンク */
+            --text-color: #4a4a4a;
+            --bg-color: #fff9fa;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            padding: 25px;
+            border-radius: 18px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 1.4rem;
+            text-align: center;
+            color: #d87a80;
+            margin-bottom: 25px;
+        }
+        .step {
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 1px solid #ffe4e8;
+            border-radius: 12px;
+            background-color: #fffdec;
+        }
+        .step-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #c96167;
+            font-size: 1rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        input[type="date"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .radio-label {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        .radio-label:hover {
+            background-color: #fff0f2;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+        .btn {
+            width: 100%;
+            background-color: #e8888e;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn:hover {
+            background-color: #d6767c;
+        }
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            background: #fff0f2;
+            border: 2px dashed #e8888e;
+            display: none;
+        }
+        .result-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+            color: #d87a80;
+            margin-bottom: 15px;
+        }
+        .result-item {
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #c96167;
+        }
+        .footer-msg {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🔮 幸せエネルギータイプ＆お守りカラー診断</h1>
+    
+    <form id="diagnosticForm" onsubmit="calculateResult(event)">
+        <div class="step">
+            <div class="step-title">ステップ1：生年月日を入力</div>
+            <label for="birthday">あなたの宿る数字とベースカラーを導きます</label>
+            <input type="date" id="birthday" required>
+        </div>
+
+        <div class="step">
+            <div class="step-title">ステップ2：普段のあなたに一番近いものは？</div>
+            <div class="radio-group">
+                <label class="radio-label">
+                    <input type="radio" name="energyGroup" value="reality" required onchange="updateTypeOptions()"> 
+                    <strong>【行動＆現実派】</strong> 筋道を通す、形にする、または穏調和が落ち着く
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="energyGroup" value="emotion" onchange="updateTypeOptions()"> 
+                    <strong>【人との繋がり＆感情派】</strong> 人に喜ばれたい、成果を出したい、自分らしさを大切にしたい
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="energyGroup" value="thinking" onchange="updateTypeOptions()"> 
+                    <strong>【じっくり思考＆未来派】</strong> 知識を深めたい、慎重に堅実に行きたい、ワクワク計画したい
+                </label>
+            </div>
+        </div>
+
+        <div class="step" id="subTypeStep" style="display:none;">
+            <div class="step-title">ステップ3：さらにしっくりくる言葉を選んでね</div>
+            <div class="radio-group" id="subTypeContainer">
+                </div>
+        </div>
+
+        <button type="submit" class="btn">診断結果をひらく ➔</button>
+    </form>
+
+    <div class="result-box" id="resultArea">
+        <div class="result-title">✨ あなたの診断結果 ✨</div>
+        <div class="result-item">あなたの幸せエネルギータイプ： <span class="highlight" id="resType">-</span></div>
+        <div class="result-item">生まれ持った数秘ナンバー： <span class="highlight" id="resNumber">-</span></div>
+        <div class="result-item">あなたの魂のベースカラー： <span class="highlight" id="resBaseColor">-</span></div>
+        <div id="marcheComment" style="margin-top:15px; font-weight:bold; text-align:center; color:#c96167;">
+            📢 この画面をKyonに見せてね！<br>あなただけの「お守りカラー」を詳しく解説します♪
+        </div>
+    </div>
+    
+    <div class="footer-msg">© てのひらからサロン</div>
+</div>
+
+<script>
+    // 数秘の数字に対応するベースカラーの定義（HappyCollarTherapy1の設定に合わせて調整してください）
+    const colorMap = {
+        1: "レッド",
+        2: "オレンジ",
+        3: "イエロー",
+        4: "グリーン",
+        5: "ターコイズ",
+        6: "ブルー",
+        7: "バイオレット",
+        8: "マゼンタ",
+        9: "オリーブグリーン",
+        11: "インディゴ",
+        22: "ゴールド",
+        33: "クリア / ローズピンク"
+    };
+
+    // ステップ2の選択に応じて、ステップ3の選択肢を切り替える
+    function updateTypeOptions() {
+        const group = document.querySelector('input[name="energyGroup"]:checked').value;
+        const container = document.getElementById('subTypeContainer');
+        const subTypeStep = document.getElementById('subTypeStep');
+        
+        container.innerHTML = '';
+        subTypeStep.style.display = 'block';
+
+        let options = [];
+        if (group === 'reality') {
+            options = [
+                { value: '職人タイプ', text: '【職人タイプ】 誠実に完璧を目指したい（誠実・正義）' },
+                { value: 'リーダータイプ', text: '【リーダータイプ】 自分の意志をしっかり持ち、形にしたい（自立）' },
+                { value: '平和人タイプ', text: '【平和人タイプ】 周りとの調和や穏やかな時間を大切にしたい（平和）' }
+            ];
+        } else if (group === 'emotion') {
+            options = [
+                { value: '癒し人タイプ', text: '【癒し人タイプ】 人の役に立ちたい、喜んでもらえると幸せ（思いやり）' },
+                { value: '達成家タイプ', text: '【達成家タイプ】 目標に向かって前向きに進み、成果を出したい（効率）' },
+                { value: 'ロマン派タイプ', text: '【ロマン派タイプ】 自分らしさや独自の美意識、個性を大切にしたい（感性）' }
+            ];
+        } else if (group === 'thinking') {
+            options = [
+                { value: '研究家タイプ', text: '【研究家タイプ】 知識を深めたり、冷静に物事を分析するのが好き（賢さ）' },
+                { value: '応援団タイプ', text: '【応援団タイプ】 信頼できる仲間を大切に、安全に堅実に行きたい（慎重）' },
+                { value: '冒険家タイプ', text: '【冒険家タイプ】 楽しいことが大好き！ワクワクする計画を立てたい（自由）' }
+            ];
+        }
+
+        options.forEach(opt => {
+            const label = document.createElement('label');
+            label.className = 'radio-label';
+            label.innerHTML = `<input type="radio" name="specificType" value="${opt.value}" required> ${opt.text}`;
+            container.appendChild(label);
+        });
+    }
+
+    // 数秘の計算ロジック（生年月日のすべての数字を足す）
+    function calculateResult(event) {
+        event.preventDefault();
+
+        const birthdayInput = document.getElementById('birthday').value;
+        if (!birthdayInput) return;
+
+        // 文字列から数字のみを抽出 (例: "2026-06-20" -> "20260620")
+        const digits = birthdayInput.replace(/[^0-9]/g, '');
+        
+        // 1回目の合計計算
+        let sum = 0;
+        for (let i = 0; i < digits.length; i++) {
+            sum += parseInt(digits[i]);
+        }
+
+        // 11, 22, 33 のマスターナンバーチェック、それ以外は1桁になるまで分解
+        let finalNum = sum;
+        while (finalNum > 9 && finalNum !== 11 && finalNum !== 22 && finalNum !== 33) {
+            let tempSum = 0;
+            let strNum = finalNum.toString();
+            for (let i = 0; i < strNum.length; i++) {
+                tempSum += parseInt(strNum[i]);
+            }
+            finalNum = tempSum;
+        }
+
+        // 選択された幸せエネルギータイプを取得
+        const selectedType = document.querySelector('input[name="specificType"]:checked').value;
+
+        // 結果の表示
+        document.getElementById('resType').innerText = selectedType;
+        document.getElementById('resNumber').innerText = finalNum;
+        document.getElementById('resBaseColor').innerText = colorMap[finalNum] || "クリア";
+
+        // 結果エリアをスムーズに表示
+        document.getElementById('resultArea').style.display = 'block';
+        document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
